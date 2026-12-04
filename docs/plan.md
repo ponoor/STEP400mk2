@@ -54,9 +54,9 @@ Phase 3 と 4 は並行・反復でよい。Phase 1〜2 は短く回し、Phase 
 
 ### 2.1 Phase 0 でやること
 1. **知見の回収**: 済み（2026-12-04）。引き継ぎ（`HANDOFF_step400_mk2_from_fw.md`）を基準の文書とし、リポジトリから回収した付録 A で補う。引き継ぎの 11 章「未確認・要判断」を `decisions.md` に取り込んだ。
-2. **R1 回路図で「要確認」を潰す**: 接続先は確認済み（2026-12-04、[`findings/r1_schematic_phase0.md`](findings/r1_schematic_phase0.md)）。FLAG・BUSY は LED のみ、STCK と W5500 INTn は未接続、STBY/RST は共通で外付けプルダウンなし、RSTn は接続済み。残りは PowerSTEP01 の SW / ADCIN の絶対最大定格と SPI クロック（データシート・ファームウェアで確認）。
+2. **R1 回路図で「要確認」を潰す**: 接続先は確認済み（2026-12-04、[`findings/r1_schematic_phase0.md`](findings/r1_schematic_phase0.md)）。FLAG・BUSY は LED のみ、STCK と W5500 INTn は未接続、STBY/RST は共通で外付けプルダウンなし、RSTn は接続済み。SW / ADCIN の絶対最大定格と SPI クロックもデータシート（DS9836 Rev 8）とファームウェアで確認済み（同日、findings の 5 章）。リミット（ADCIN）は 5 V のプッシュプル出力のセンサーをつなぐと絶対最大 3.6 V を超える。ドライバの SPI は最大 5 MHz、現行 4 MHz。R1 と proto_r4 の PCB の比較も済み（同日、[`findings/r1_proto_r4_pcb_compare.md`](findings/r1_proto_r4_pcb_compare.md)）。**R1 だけ内層 2 の GND プレーンが MCU・USB・RJ45 の下で切れている**。
 3. **R1 での計測**（mk2 の設計判断に直接効くもの）
-   - USB 抜去時の 3.3 V / 5 V / GND / Ethernet シールド間の波形（要求メモ 5.2-7）。proto_4・STEP800 との回路差の比較。
+   - USB 抜去時の 3.3 V / 5 V / GND / Ethernet シールド間の波形（要求メモ 5.2-7）。測る点は [`findings/r1_proto_r4_pcb_compare.md`](findings/r1_proto_r4_pcb_compare.md) 5 章（内層 2 の GND の切れ目の両側を含む）。proto_4 での抜去試験のやり直し（記録にファームウェア・回数がない）。
    - SPI（ドライバ・W5500・SD）の実際の占有率と loop の時間の分布（mk2 のバス分割の根拠）。
    - 3.3 V / 5 V の消費電流（電源設計の根拠）。
 4. **proto_4 の回路図の所在確認**: 済み（`STEP400_prototype_git/rev4/hardware/step400_proto_r4.sch`）。回路図の接続では、USB・RJ45 の接地は R1 と同じだった → レイアウトの比較へ。ホームスイッチの C は proto_r4 が 100 nF、R1 が 1 µF（応答が約 65 ms 遅い原因）。
@@ -161,7 +161,7 @@ PowerSTEP01 はドライバ側で電流（または電圧）の転流を行う�
 - **ステップクロックモードでは DIR ピンが無く、方向は SPI コマンド（StepClock(DIR)）で設定する**。方向反転のたびに SPI コマンドが必要で、その遅れ・反転時の挙動（パルスとの順序、反転直後の取りこぼし）が PID の応答を左右する。→ 最重要の検証項目。
 - STCK の最大周波数、最小パルス幅、マイクロステップとの関係（STEP_SEL）、モーションコマンドとの切り替え手順と所要時間。
 - 電流モード／電圧モードそれぞれで、STCK 駆動時の特性（速度に応じた補償が効くか）。
-- 3.3 V ロジックでの入出力レベル、SW / ADCIN の絶対最大定格。
+- 3.3 V ロジックでの入出力レベル、SW / ADCIN の絶対最大定格。→ 確認済み（[`findings/r1_schematic_phase0.md`](findings/r1_schematic_phase0.md) 5 章）。STCK の最小パルス幅は high / low とも 300 ns。
 - 現行で未検証の設定: スルーレート SR_980V_us の発熱と EMI、GATECFG2（tBLANK）。mk2 の基板で確かめる。
 
 検証すること（Phase 4）
@@ -286,9 +286,9 @@ PowerSTEP01 はドライバ側で電流（または電圧）の転流を行う�
 - USB 抜去（Ethernet 接続中）、リセットボタン・電源断での荷重保持、電源投入時のブレーキ出力。
 
 ## 6. 最初に着手すること（次の 1〜2 週間の目安）
-1. Phase 0: 要求メモ以降のファームウェア文書を読み、要求メモを改訂（知見の回収）。
+1. ~~Phase 0: 知見の回収~~ 済み（2026-12-04）。
 2. Phase 0: PowerSTEP01 の供給見通しの確認を始める（2.4、D17）。
-3. Phase 0: R1 回路図で「要確認」を潰す（FLAG / BUSY / STBY / INTn / RSTn の接続先、SW / ADCIN の定格）。
+3. Phase 0: R1 回路図の「要確認」（接続先、SW / ADCIN の定格、SPI クロック）は済み（2026-12-04）。R1 と proto_r4 の PCB の比較も済み（[`findings/r1_proto_r4_pcb_compare.md`](findings/r1_proto_r4_pcb_compare.md)）。R1 の計測で測る点を追加した（同 5 章）。
 4. Phase 0: R1 での計測（USB 抜去の波形、トルクが約 1/3 の件）。
 5. Phase 1: D1〜D3 は決定済み。D13（センサー電源）、D16（スイッチの応答時間）、(b) の目標値、目標原価・数量を決める。
 6. W5500・RP2350B の LCSC 在庫・価格を一度確認（調査ではなく前提確認として）。

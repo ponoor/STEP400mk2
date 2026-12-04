@@ -18,7 +18,8 @@ Design documents for STEP400 r2 (mk2). The design documents are written in Japan
 
 | 文書 | 内容 |
 |---|---|
-| [r1_schematic_phase0.md](findings/r1_schematic_phase0.md) | R1・proto_r4 の回路図から確かめた接続（Phase 0） |
+| [r1_schematic_phase0.md](findings/r1_schematic_phase0.md) | R1・proto_r4 の回路図から確かめた接続、PowerSTEP01 のデータシートで確かめた定格・SPI・STCK（Phase 0） |
+| [r1_proto_r4_pcb_compare.md](findings/r1_proto_r4_pcb_compare.md) | R1 と proto_r4 の PCB の比較、proto_4 の USB 抜去の記録（Phase 0） |
 | [kicad-import-audit-step400_r1.md](findings/kicad-import-audit-step400_r1.md) | R1 の Eagle→KiCad インポートの健全性調査 |
 
 ## 書き方の決まり
