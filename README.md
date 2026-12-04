@@ -14,7 +14,7 @@ Hardware development repository for the next revision (r2) of [STEP400](https://
 | [`tools/`](tools/) | PC-side test tools and scripts |
 | [`mechanical/`](mechanical/) | Dimension drawings and 3D data for fixtures |
 | [`production/`](production/) | Manufacturing data for each released revision |
-| [`docs/`](docs/) | Design notes and datasheet links |
+| [`docs/`](docs/) | Design documents (in Japanese): plan, requirements, decision log, findings, references, datasheet links |
 
 Additional boards, such as a test fixture, will be added as separate KiCad projects under `hardware/`.
 

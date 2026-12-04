@@ -22,3 +22,7 @@ hardware/**/*.zip
 # PlatformIO / editors
 .pio/
 .vscode/
+
+# Private working documents (task files, reports, sourcing, local datasheet copies)
+work/
+.claude/

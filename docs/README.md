@@ -1,5 +1,28 @@
 # Documentation
 
-Design notes, requirements, pin assignments and records of design decisions.
+Design documents for STEP400 r2 (mk2). The design documents are written in Japanese; public-facing documents (the repository README, datasheet links) are in English.
 
-- [datasheets.md](datasheets.md): links to the datasheets of the main components
+設計資料の索引。**資料の正本はこのリポジトリ**（claude.ai のプロジェクトに置いた資料は写し）。
+
+| 文書 | 内容 |
+|---|---|
+| [plan.md](plan.md) | 全体構成の検討・検証プラン（フェーズ、ブロック別の検討項目、付録 A: ファームウェア作業からの知見） |
+| [decisions.md](decisions.md) | 判断記録（D1〜）。決定と保留の一覧 |
+| [requirements.md](requirements.md) | 要求仕様（Phase 1 で作成中） |
+| [architecture/](architecture/) | ブロック図、ピン割り当て表、電源ツリー、安全系の論理図（Phase 2） |
+| [findings/](findings/) | 調査・検証の結果 |
+| [references.md](references.md) | 参照元（R1・試作・Brake Board の設計データ、関連リポジトリ、ローカルの資料） |
+| [datasheets.md](datasheets.md) | 主要部品のデータシートへのリンク |
+
+## findings/
+
+| 文書 | 内容 |
+|---|---|
+| [r1_schematic_phase0.md](findings/r1_schematic_phase0.md) | R1・proto_r4 の回路図から確かめた接続（Phase 0） |
+| [kicad-import-audit-step400_r1.md](findings/kicad-import-audit-step400_r1.md) | R1 の Eagle→KiCad インポートの健全性調査 |
+
+## 書き方の決まり
+
+- 設計資料は日本語。対外的な文書（README、リリースの資料）は英語。
+- 判断は `decisions.md` に番号付きで記録する。決定は人間が行う。
+- 供給・取引先・見積・原価など社外秘の内容は書かない（非公開の `work/` に置く）。
