@@ -1,0 +1,29 @@
+{
+  "board": "STEP800 r1 (ponoor/STEP800 hardware/step800_r1), after rename_project.py",
+  "ops": [
+    {"op": "reroute", "sheet": "step800_r1.kicad_sch",
+     "wire": [[137.16, 46.99], [137.16, 57.15]],
+     "path": [[137.16, 46.99], [138.43, 46.99], [138.43, 57.15], [137.16, 57.15]],
+     "why": "GND wire (U2.2 to GND) ran over the end of U2.1 (USB_D_P)"},
+    {"op": "reroute", "sheet": "step800_r1.kicad_sch",
+     "wire": [[130.81, 224.79], [133.35, 224.79]],
+     "path": [[130.81, 224.79], [134.62, 224.79]],
+     "why": "Q1 gate net (N$11) ran over the end of Q1.S (32V): move it 1.27 mm right"},
+    {"op": "reroute", "sheet": "step800_r1.kicad_sch",
+     "wire": [[133.35, 224.79], [133.35, 246.38]],
+     "path": [[134.62, 224.79], [134.62, 246.38]]},
+    {"op": "reroute", "sheet": "step800_r1.kicad_sch",
+     "wire": [[133.35, 246.38], [138.43, 246.38]],
+     "path": [[134.62, 246.38], [138.43, 246.38]]},
+    {"op": "reroute", "sheet": "step800_r1_2.kicad_sch",
+     "wire": [[261.62, 88.9], [233.68, 88.9]],
+     "path": [[261.62, 88.9], [252.73, 88.9], [252.73, 85.09], [250.19, 85.09], [250.19, 88.9], [233.68, 88.9]],
+     "why": "RXI_N ran over the end of RN5.2 (+3V3A): detour above the pin"},
+    {"op": "power", "sheet": "step800_r1_2.kicad_sch", "ref": "#+3V1", "to": "3.3V", "new_ref": "#SUPPLY23",
+     "why": "EAGLE +3V3 supply symbol on net 3.3V made a separate net +3V3"},
+    {"op": "split", "sheet": "step800_r1_3.kicad_sch", "at": [102.87, 92.71], "junction": true,
+     "why": "CN1.1 sat on the middle of the OUT1A wire: EAGLE connected it by pinref"},
+    {"op": "split", "sheet": "step800_r1_3.kicad_sch", "at": [102.87, 95.25], "junction": true,
+     "why": "CN1.2 sat on the middle of the OUT2A wire"}
+  ]
+}

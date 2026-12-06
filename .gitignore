@@ -26,3 +26,7 @@ hardware/**/*.zip
 # Private working documents (task files, reports, sourcing, local datasheet copies)
 work/
 .claude/
+
+# Python
+__pycache__/
+*.pyc
