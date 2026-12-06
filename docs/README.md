@@ -23,6 +23,7 @@ Design documents for STEP400 r2 (mk2). The design documents are written in Japan
 | [kicad-import-audit-step400_r1.md](findings/kicad-import-audit-step400_r1.md) | R1 の Eagle→KiCad インポートの健全性調査 |
 | [3d_models_kicad_import_library.md](findings/3d_models_kicad_import_library.md) | 現行 2 機種（STEP400 r1 / STEP800 r1）の 3D モデル化に向けた知見: STEP800 の取り込みの事前調査、ライブラリと 3D モデルの調達、作業の順序と要判断事項 |
 | [3d_models_r1_plan.md](findings/3d_models_r1_plan.md) | 現行 2 機種の 3D モデル作成の作業計画と判断記録（M1〜、mk2 とは独立した作業） |
+| [kicad_automation.md](findings/kicad_automation.md) | KiCad 操作の自動化の手段（kicad-cli、IPC API、SWIG、MCP サーバ）の調査 |
 
 ## 書き方の決まり
 

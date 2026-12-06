@@ -12,29 +12,58 @@
 - 色は `cq.Assembly` の色として STEP に入る（KiCad の 3D ビューアで表示される）。色の定義は `parts/common.py`
 - ファイル名は部品の型番（M8）。ライセンスは CC-BY-SA 4.0 ＋ KiCad ライブラリと同じ例外（M7）
 
+## ファイル
+
+| ファイル | 役割 |
+|---|---|
+| `parts/*.py` | 自作モデル（1 部品 1 ファイル）。`models()` で（ファイル名, アセンブリ）を返す |
+| `boards.py` | 基板ごとの対応表: フットプリント → 自作モデル / KiCad 標準モデル（回転・位置の補正つき）/ なし |
+| `build_all.py` | 自作モデルをまとめて STEP に出力する |
+| `fit_kicad.py` | KiCad 標準のフットプリントを r1 のフットプリントにパッド名で重ね、回転・位置の補正を求めて `boards.py` に書く |
+| `check_pins.py` | `boards.py` のすべての割り当てを照合する（モデルを KiCad と同じ変換で置き、各パッドの位置にピン・端子があるか） |
+| `install_models.py` | 基板の KiCad プロジェクトに入れる: 自作 STEP を `<board>.3dshapes/` にコピーし、`<board>.pretty` の `(model …)` を書き換える |
+| `prepare_board.py` | 基板ファイル（`.kicad_pcb`）を 3D 出力用に整える（KiCad の GUI を使わない）: フットプリントをライブラリにつなぐ、ライブラリの `(attr …)` と `(model …)` を写す、DNP の指定、レールの除去。設定は `boards.py` の `PCB` |
+| `kicad_std.py` | KiCad 標準ライブラリを読む共通処理 |
+| `fetch_lcsc_datasheet.py` | LCSC からデータシートを取得する |
+
+KiCad 標準のフットプリントと 3D モデルは、インストールされた KiCad 10 のもの（macOS: `/Applications/KiCad/KiCad.app/Contents/SharedSupport/`）を使う。別の場所なら `--kicad-shared` で指定する。
+
 ## 使い方
 
 ```sh
 # データシートを取得（*.lcsc.com への接続が必要）。非公開の work/datasheets/ に置く
-python3 fetch_lcsc_datasheet.py C8410 C8422 --out ../../work/datasheets
+python3 fetch_lcsc_datasheet.py C8410 --out ../../work/datasheets
 
-# すべてのモデルを作る（--preview で <名前>_views.png も出す: 上・前(-Y)・横(+X)・後(+Y)・斜め）
+# 自作モデルを出力（--preview で <名前>_views.png も出す: 上・前(-Y)・横(+X)・後(+Y)・斜め）
 python3 build_all.py ../../work/3d_models --preview
-python3 build_all.py ../../work/3d_models kangnex_wj25c_b_762      # 1 つだけ
 
-# 各モデルをフットプリントと照合する（スルーホールの穴にピン、SMD のパッドに端子があるか）
+# KiCad 標準モデルの回転・位置を求めて boards.py に書く（対応表を変えたとき）
+python3 fit_kicad.py step400_r1 --kicad-lib ../../../STEP400_git/hardware/step400_r1/step400_r1.pretty --write
+
+# すべての割り当てを照合する（OK / NG / ??）
 python3 check_pins.py
+
+# 基板の KiCad プロジェクトに入れる（--apply なしなら変更点の表示だけ）
+python3 install_models.py step400_r1 --project ../../../STEP400_git/hardware/step400_r1 --models ../../work/3d_models --apply
+
+# 基板ファイルを整える（オプションなしなら確認だけ。--out で別ファイル、--in-place で上書き。KiCad で開いている間は上書きしない）
+python3 prepare_board.py step400_r1 --project ../../../STEP400_git/hardware/step400_r1 --bom ../../../STEP400_git/hardware/step400_r1.0.1_BOM.csv --in-place
+
+# 3D の確認と出力（Mac。kicad-cli は /Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli）
+kicad-cli pcb render --side top --quality high -o top.png <基板>.kicad_pcb
+kicad-cli pcb export step --no-dnp --subst-models -o <基板>_3d.step <基板>.kicad_pcb
 ```
 
-`check_pins.py` はフットプリントのファイルからパッドを読む。既定の場所は Dropbox の隣のリポジトリ（STEP400 r1 の `step400_r1.pretty`、STEP800 r1 の Eagle の `.brd`）。別の場所なら `--kicad-lib` / `--eagle-brd` で指定する。結果は 1 部品 1 行で、`OK` / `NG`（パッドの位置に何もない）/ `??`（照合先が登録されていないモデル）。実在しない端子のパッドなど、照合から外したものは理由とともに `CHECKS` に書く。
+`check_pins.py` の結果は 1 フットプリント 1 行で、`OK` / `NG`（パッドの位置に何もない）/ `??`（対応表にないフットプリント）。極性のある 2 端子部品（LED・ダイオード）は形が左右対称なので、照合ではなく `boards.py` のパッド名の対応（シルクのカソード側から決めたもの）で向きが決まる。実在しない端子のパッドなど、照合から外したものは `check_pins.py` の `SKIP` に理由とともに書く。
 
 ## 新しい部品を追加する手順
 
 1. BOM の型番から LCSC の品番を調べ、`fetch_lcsc_datasheet.py` でデータシートを取得する
 2. `parts/<メーカー>_<型番>.py` を作る。寸法に `[DS]` / `[MEAS]` / `[FP]` / `[EST]` の出典を付け、`models()` で（ファイル名, アセンブリ）を返す。座標はフットプリントの原点に合わせる
 3. `python3 build_all.py <出力先> <モジュール名> --preview` で出力し、`<名前>_views.png` を図面と見比べる
-4. `check_pins.py` の `CHECKS` に 1 行足して、照合する
+4. `boards.py` の基板の表に 1 行足して、`check_pins.py` で照合する
 5. この README の部品の表に足す
+6. `install_models.py` で基板のプロジェクトに入れる
 
 ## 部品
 
@@ -50,6 +79,9 @@ python3 check_pins.py
 | `kangshen_dsic08lsget.py` | kangshen DSIC08LSGET | LCSC C3293158、KE-DSIC-008-S-A | 400 / 800 の DIP スイッチ（`CTS-219-08`） | |
 | `alps_skrpabe010.py` | ALPS SKRPABE010 | LCSC C115360（ALPS カタログ） | 400 / 800 のリセット（`SKRP`） | |
 | `cjiang_fnr5040s.py` | cjiang FNR5040S150MT | LCSC C167969（FNR シリーズ） | 400 L1（`L5045_L`） | |
+| `st_powerstep01.py` | ST POWERSTEP01（VFQFPN 11×14×1.0） | ST DS9836 Rev 8 表 79 | 400 U1〜U4（`IC_POWERSTEP01_VIA`） | 本体と 1 番ピンの印のみ |
+| `rubycon_px_10x16.py` | Rubycon 100PX100MEFC10X16（φ10×16） | LCSC C88775（PX シリーズ） | 400 の電解コンデンサ（`E5-10,5`） | 高さは標準値 16。最大は 17.5（L＋α） |
+| `jst_xa_bxxb_xask_1.py` | JST B03B-XASK-1 | LCSC C265055（XA カタログ） | 400 / 800 の 3 ピン（`B3B-XASK-1`） | KiCad 10 に JST XA のモデルがないため自作 |
 | `cui_p78e05_1000.py` | CUI P78E05-1000 | CUI P78E-1000（表の外形のみ） | 800 PS1（`CONV_P78E05-1000`） | **要確認**: 図面を読めていない。ピンの長さ・太さ、浮き上がりは推定 |
 
-KiCad 標準の 3D モデルを使う予定のもの（ここでは作らない）: チップ部品・IC、JST XA（B3B / B4B-XASK-1）、1.27 mm 2×5 ヘッダ（20021121-00010C4LF）、電解コンデンサ（E5-10,5 / NICHICON_D10）。
+KiCad 標準の 3D モデルを使うもの（ここでは作らない）: チップ部品・IC、水晶・発振器、1.27 mm 2×5 ヘッダ（20021121-00010C4LF）、SMD 電解コンデンサ（STEP800 の NICHICON_D10）。対応は `boards.py`。

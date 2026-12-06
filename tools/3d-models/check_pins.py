@@ -1,16 +1,17 @@
-"""Check every model against the footprint it is made for.
+"""Check every model assignment in boards.py against the board's footprints.
 
-For each pad of the footprint, the model must have material where the pad is:
-- through-hole pad: a pin under the board (probe of the drill size at z = -0.6 mm)
-- SMD pad: a lead / terminal on the pad (probe of the pad size, z = 0 .. 0.1 mm)
+For each footprint with a model (custom or KiCad standard, with its rotate / offset applied the
+way KiCad does), the model must have material where each pad is:
+- through-hole pad: a pin under the board (probe inside the drill, z = -0.7 .. -0.5 mm)
+- SMD pad: a lead / terminal on the pad (probe of 60 % of the pad, z = 0 .. 0.1 mm)
 - NPTH (mounting / locating hole): reported only (some parts have no peg there)
+A wrong rotation shows up as pads without a pin, so polarity / pin 1 is checked too.
 
-Pads are read from the r1 footprint files (KiCad .kicad_mod, footprint Y is mirrored in the
-model) or from an Eagle .brd package (Eagle Y = model Y). Add one line to CHECKS for each
-new model. Models without a line are listed so that none is forgotten.
+Pads come from the board's footprint files (KiCad .kicad_mod, footprint Y mirrored in the model)
+or, for a board not yet in KiCad, from the Eagle .brd packages (Eagle Y = model Y).
+Also lists footprints of the board without an entry, and custom models used on no board.
 
-usage: python3 check_pins.py [--kicad-lib DIR] [--eagle-brd FILE] [--out DIR]
-Default paths are the sibling repositories in Dropbox (see docs/references.md).
+usage: python3 check_pins.py [BOARD ...] [--src BOARD=PATH] [--kicad-shared DIR]
 """
 import argparse
 import importlib
@@ -21,29 +22,18 @@ from pathlib import Path
 
 import cadquery as cq
 
+import kicad_std
+from boards import BOARDS
+
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
-DEFAULT_KICAD_LIB = REPO / "../STEP400_git/hardware/step400_r1/step400_r1.pretty"
-DEFAULT_EAGLE_BRD = REPO / "../../STEP800/STEP800_git/hardware/STEP800_r1_0_0.brd"
 
-# STEP file name -> (source, footprint / package name, {pad names to skip: reason})
-CHECKS = {
-    "Kangnex_WJ15EDGVC-3.81-4P.step": ("kicad", "691321300004", {}),
-    "Kangnex_WJ25C-B-7.62-2P.step": ("kicad", "WJ25C-B-7.62-2P", {}),
-    "Ckmtw_B-3000S06P-0110.step": ("kicad", "61200621621", {}),
-    "BOOMELE_2.54-2x5P.step": ("eagle", "61201021621", {}),
-    "HanRun_HR871181A.step": ("kicad", "HR871181A", {}),
-    "XKB_DC-005-5A-2.0.step": ("kicad", "POWERJACK_SLOT", {}),
-    "XKB_U262-161N-4BVC11.step": ("kicad", "USB-C_USB2.0-TYPE-C", {
-        "S5": "pad in the Eagle library, no terminal on the real part",
-        "S6": "pad in the Eagle library, no terminal on the real part"}),
-    "XUNPU_TF-115K.step": ("kicad", "TF-115K", {
-        "SHIELD1": "shield tabs not modelled", "SHIELD2": "shield tabs not modelled",
-        "SHIELD3": "shield tabs not modelled", "SHIELD4": "shield tabs not modelled"}),
-    "kangshen_DSIC08LSGET.step": ("kicad", "CTS-219-08", {}),
-    "ALPS_SKRPABE010.step": ("kicad", "SKRP", {}),
-    "cjiang_FNR5040S150MT.step": ("kicad", "L5045_L", {}),
-    "CUI_P78E05-1000.step": ("eagle", "CONV_P78E05-1000", {}),
+# pads the model does not need to cover: (board, footprint) -> {pad: reason}
+SKIP = {
+    ("*", "USB-C_USB2.0-TYPE-C"): {"S5": "pad in the Eagle library, no terminal on the real part",
+                                   "S6": "pad in the Eagle library, no terminal on the real part"},
+    ("*", "TF-115K"): {f"SHIELD{i}": "shield tabs not modelled" for i in range(1, 5)},
+    ("*", "IC_POWERSTEP01_VIA"): {"*THT": "thermal vias in the exposed pads"},
 }
 
 PAD_RE = re.compile(
@@ -91,57 +81,97 @@ def eagle_pads(brd, name):
 
 def probe(kind, x, y, sx, sy):
     if kind == "smd":
-        return cq.Solid.makeBox(sx, sy, 0.1, cq.Vector(x - sx / 2, y - sy / 2, 0.0))
-    s = sx * 0.6                                   # through-hole: inside the drill
+        w, h = sx * 0.6, sy * 0.6
+        return cq.Solid.makeBox(w, h, 0.1, cq.Vector(x - w / 2, y - h / 2, 0.0))
+    s = sx * 0.6
     return cq.Solid.makeBox(s, s, 0.2, cq.Vector(x - s / 2, y - s / 2, -0.7))
 
 
-def all_models():
+def custom_models():
     sys.path.insert(0, str(HERE / "parts"))
+    out = {}
     for p in sorted((HERE / "parts").glob("*.py")):
         if p.stem == "common":
             continue
         mod = importlib.import_module(p.stem)
         if hasattr(mod, "models"):
-            yield from mod.models()
+            for fname, asm in mod.models():
+                out[fname] = asm.toCompound()
+    return out
+
+
+_std_cache = {}
+
+
+def standard_model(entry, shared):
+    _, std, _map, rz, (dx, dy) = entry
+    ref, _, _ = kicad_std.model_ref(kicad_std.fp_path(shared / "footprints", std))
+    f = kicad_std.model_file(ref, shared / "3dmodels")
+    if f not in _std_cache:
+        _std_cache[f] = cq.importers.importStep(str(f)).val()
+    shape = _std_cache[f].rotate(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), -rz)   # KiCad: rotate by -r
+    return shape.translate(cq.Vector(dx, dy, 0)), ref
+
+
+def footprint_names(kind, src):
+    if kind == "kicad":
+        return {p.stem for p in Path(src).glob("*.kicad_mod")}
+    return {pkg.get("name") for pkg in ET.parse(src).getroot().iter("package")}
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--kicad-lib", type=Path, default=DEFAULT_KICAD_LIB)
-    ap.add_argument("--eagle-brd", type=Path, default=DEFAULT_EAGLE_BRD)
+    ap.add_argument("boards", nargs="*", default=list(BOARDS))
+    ap.add_argument("--src", action="append", default=[], help="BOARD=PATH (footprint dir or .brd)")
+    ap.add_argument("--kicad-shared", type=Path, default=kicad_std.KICAD_SHARED)
     a = ap.parse_args()
-    failed = 0
-    for fname, asm in all_models():
-        if fname not in CHECKS:
-            print(f"?? {fname}: no footprint in CHECKS")
-            failed += 1
-            continue
-        src, fp, skip = CHECKS[fname]
-        pads = kicad_pads(a.kicad_lib, fp) if src == "kicad" else eagle_pads(a.eagle_brd, fp)
-        comp = asm.toCompound()
-        miss, npth_empty, n = [], [], {"tht": 0, "smd": 0}
-        for pname, kind, x, y, sx, sy in pads:
-            if pname in skip:
+    srcs = dict(s.split("=", 1) for s in a.src)
+    customs = custom_models()
+    used, failed = set(), 0
+    for board in a.boards:
+        table, kind, default = BOARDS[board]
+        src = Path(srcs.get(board, REPO / default))
+        print(f"== {board}  ({kind}: {src})")
+        for fp, entry in table.items():
+            if entry[0] is None:
                 continue
-            hit = comp.intersect(probe(kind, x, y, sx, sy)).Volume() > 1e-6
-            if kind == "npth":
+            if entry[0] == "custom":
+                if entry[1] not in customs:
+                    print(f"NG {fp:22s} model {entry[1]} is not made by any parts/*.py")
+                    failed += 1
+                    continue
+                shape, label = customs[entry[1]], entry[1]
+                used.add(entry[1])
+            else:
+                shape, label = standard_model(entry, a.kicad_shared)
+                label = label.split("}/", 1)[1]
+            pads = kicad_pads(src, fp) if kind == "kicad" else eagle_pads(src, fp)
+            skip = SKIP.get(("*", fp), {}) | SKIP.get((board, fp), {})
+            miss, npth_empty, n = [], 0, {"tht": 0, "smd": 0}
+            for pname, pk, x, y, sx, sy in pads:
+                if pname in skip or (pk == "tht" and "*THT" in skip):
+                    continue
+                hit = shape.intersect(probe(pk, x, y, sx, sy)).Volume() > 1e-6
+                if pk == "npth":
+                    npth_empty += not hit
+                    continue
+                n[pk] += 1
                 if not hit:
-                    npth_empty.append(f"({x:g}, {-y if src == 'kicad' else y:g})")
-                continue
-            n[kind] += 1
-            if not hit:
-                miss.append(pname)
-        status = "OK" if not miss else "NG"
-        line = f"{status} {fname:36s} {fp:22s} THT {n['tht']:2d} SMD {n['smd']:2d}"
-        if skip:
-            line += f"  skipped {sorted(skip)}"
-        if npth_empty:
-            line += f"  no peg in NPTH {', '.join(npth_empty)}"
-        if miss:
-            line += f"  MISSING {miss}"
+                    miss.append(pname)
+            line = f"{'OK' if not miss else 'NG'} {fp:22s} {label:58s} THT {n['tht']:2d} SMD {n['smd']:2d}"
+            if npth_empty:
+                line += f"  ({npth_empty} NPTH without peg)"
+            if miss:
+                line += f"  MISSING {miss}"
+                failed += 1
+            print(line)
+        missing = sorted(footprint_names(kind, src) - set(table)) if kind == "kicad" else []
+        if missing:
+            print(f"?? footprints without an entry in boards.py: {missing}")
             failed += 1
-        print(line)
+    unused = sorted(set(customs) - used)
+    if unused and set(a.boards) == set(BOARDS):
+        print(f"?? custom models used on no board: {unused}")
     sys.exit(1 if failed else 0)
 
 
