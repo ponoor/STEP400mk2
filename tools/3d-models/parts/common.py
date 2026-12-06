@@ -10,10 +10,12 @@ COLORS = {
     "dark_grey": cq.Color(0.25, 0.25, 0.27),
     "beige": cq.Color(0.90, 0.86, 0.72),   # PA66 natural
     "white": cq.Color(0.92, 0.92, 0.90),
-    "tin": cq.Color(0.82, 0.82, 0.80),
-    "nickel": cq.Color(0.72, 0.72, 0.74),
-    "gold": cq.Color(0.85, 0.65, 0.20),
-    "steel": cq.Color(0.78, 0.78, 0.80),
+    # Metals are darker than the real reflectance: KiCad lights STEP colours as matte,
+    # so lighter greys render almost white (2026-12-06).
+    "tin": cq.Color(0.70, 0.70, 0.68),
+    "nickel": cq.Color(0.59, 0.59, 0.61),
+    "gold": cq.Color(0.78, 0.60, 0.18),
+    "steel": cq.Color(0.65, 0.66, 0.68),
     "led_green": cq.Color(0.30, 0.85, 0.30),
     "led_yellow": cq.Color(0.95, 0.80, 0.20),
     "ferrite": cq.Color(0.22, 0.22, 0.24),

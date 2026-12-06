@@ -45,7 +45,7 @@ POCKET_H = 3.00         # [MEAS]
 
 COLORS = {
     "body": cq.Color(0.10, 0.50, 0.24),   # housing colour code 4 = green
-    "pins": cq.Color(0.82, 0.82, 0.80),   # tin plated
+    "pins": cq.Color(0.70, 0.70, 0.68),   # tin plated (same as common.COLORS["tin"])
 }
 
 
