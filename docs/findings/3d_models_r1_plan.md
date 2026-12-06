@@ -84,7 +84,9 @@ findings 5.2 の表から。両機種共通のものが多い。
    - 済み（2026-12-06）: KiCad 10 で取り込み（内層は手で割り当て）。`tools/kicad-import/` の `rename_project.py` で `step800_r1` に改名し、`restore_refs.py` で部品名を Eagle の名前に戻した（`RESET`、`ID`、`TX`、`RX`、`L`、`SWD`、`3.3V`）。`fix_sch.py`（`recipes/step800_r1.json`）で、配線がピン端を通っていた 5 か所を直した。`compare_sch.py` と `compare_pcb.py` で Eagle と一致。
    - 済み（2026-12-06）: 回路図の ERC。修正前 394 件 → 修正後 391 件（3 シートまとめて）で、増えた違反はない。接続に関わる違反はなく、残りは Eagle でも同じ接続（未接続のピン、1 ピンだけのネット）か、取り込みに由来するもの（フットプリントライブラリ未登録 302 件、W5500 のシンボルのピンの種類、電源のネットに `PWR_FLAG` がない）。部品名を戻した 7 つにアノテーションの警告は出ない。
    - 注: KiCad 10 の取り込みでは各シートが最上位のシートになり、`kicad-cli sch erc` は渡したファイルの 1 枚しか調べない。3 枚をシートシンボルで束ねた一時的な最上位の回路図を作って実行した。
-   - 残り: フットプリントライブラリ（`step800_r1.pretty`）の作成と登録、基板側の作業（findings 4.2）、出力。
+   - 済み（2026-12-06）: フットプリントライブラリ `step800_r1.pretty`（49 個）を作って `fp-lib-table` に登録。`LED-0603` と `TSSOP16` は同じ名前で形が 2 種類あり、`LED-0603_SparkFun-LED`（FLAG1-8、BUSY1-8）と `TSSOP16_SparkFun-IC-Logic`（U3）に分けた（回路図も `fix_sch.py` で合わせた）。
+   - 済み（2026-12-06）: 3D モデルの割り当て、基板の整備、出力（5.5 の手順 5）。`STEP800_git/hardware/step800_r1_3d.step`（約 7.4 MiB）。
+   - 残り: 3D ビューアでの目視（人間）、コミット。
 6. 各機種のリポジトリに置き、Web サイトからリンクする。
 
 ---
@@ -168,4 +170,11 @@ ponoor/STEP800/hardware/
    - 自作モデルの金属の色を暗くした（M4、`parts/common.py`）。`build_all.py` で作り直し、形状が変わらないこと（体積・外形の寸法）を確かめて `step400_r1.3dshapes/` の 13 個を置き換えた。**基板の STEP（`step400_r1_3d.step`）は古い色のまま**なので、Mac で出力し直す。
    - 残り: 基板の STEP の出力し直し → `STEP400_git` へのコミット（基板、`.pretty`、`.3dshapes/`、`step400_r1_3d.step`）。
 5. STEP800 を取り込み（findings 7 章）、3〜4 を繰り返す。
+   - 済み（2026-12-06）: 対応表（`boards.py`）を 49 フットプリントすべてに割り当て（自作 11、KiCad 標準 24、なし 14）。`fit_kicad.py` で補正を求め、`check_pins.py` ですべて OK（STEP400 も変わらず OK）。
+   - KiCad 標準の変更点: `HTSSOP-28-1EP_…_EP2.85x5.4mm` は KiCad 10 に 3D モデルのファイルがないため、本体が同じ `…_EP3.4x9.5mm` にした（違いは裏面の露出パッドだけ）。TO-252（Q1）は r1 と KiCad でリードとタブのパッドの間隔が 1 mm 違う（7.3 / 6.3 mm）ため、リードだけで重ねた（タブはパッドの中に収まる）。
+   - 人間の了承を得て `install_models.py --apply`（STEP 11 個、`.pretty` の 35 ファイル、`.3dshapes/README.md`）と `prepare_board.py --in-place` を実行。DNP は 11 点（J3・R6・R7 は BOM にない、CN1-4・CN9-12 は「NO MOUNT」）で BOM と食い違いなし。外形は 120 × 80 mm で閉じている。基板中央の Eagle の穴（UNK_HOLE_7）は残し、STEP でも穴になる。2 回目の実行で変化なし。
+   - DRC: 増えた種類なし（外形のエラー 8 件が消えた）。`clearance` の件数は同じファイルでも実行ごとに 323〜351 と変わる（他の種類は一定）。
+   - `kicad-cli pcb render` で表・裏・斜めを確認。DNP は表示されず、裏面に実装部品はない（裏面の 48 点はテストポイント・ロゴ・DNP）。写真と比べて部品の位置・向きに問題なし。
+   - `kicad-cli pcb export step --no-dnp --subst-models` で `step800_r1_3d.step` を出力（7.8 MB、モデルのある DNP でない部品 215）。
+   - 詳細は `work/REPORT_step800_3d.md`（非公開）。残り: 3D ビューアでの目視（人間）、`STEP800_git` へのコミット。
 6. 各リポジトリにコミットし（develop → master）、Web サイトからリンクする。

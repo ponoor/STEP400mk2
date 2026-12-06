@@ -21,4 +21,5 @@ Checked against STEP400 r1 (`ponoor/STEP400`, `hardware/step400_r1/`, December 2
 - `compare_sch.py` handles flat sheets only (KiCad's EAGLE importer makes one top-level sheet per EAGLE sheet). No hierarchical pins, buses, or invisible power pins.
 - KiCad file versions are written as KiCad 10 (`20260206`). Change `VERSION` in `export_footprints.py` for another version.
 - `precheck_eagle.py`, `compare_*.py` and `export_footprints.py` only read files. `rename_project.py`, `restore_refs.py` and `fix_sch.py` edit the project as text (everything else stays byte for byte the same), print what they would do unless `--apply` is given, and refuse while KiCad has the project open.
-- `recipes/step800_r1.json`: the fixes for STEP800 r1 (December 2026). After it, `compare_sch.py` reports no differences.
+- `recipes/step800_r1.json`: the drawing fixes for STEP800 r1 (December 2026). After it, `compare_sch.py` reports no differences.
+- `recipes/step800_r1_footprints.json`: after `export_footprints.py`, points the Footprint field of the parts whose footprint name was split (`LED-0603_SparkFun-LED`, `TSSOP16_SparkFun-IC-Logic`) to the split name. Recipes are applied once, in this order.

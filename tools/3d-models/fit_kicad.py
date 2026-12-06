@@ -25,6 +25,10 @@ def main():
     a = ap.parse_args()
     table = BOARDS[a.board][0]
     src = (HERE / "boards.py").read_text()
+    # --write edits only this board's table (STEP400_R1 = {...}): boards share footprint names
+    start = src.index(f"\n{a.board.upper()} = {{")
+    end = src.index("\n}\n", start)
+    head, body, tail = src[:start], src[start:end], src[end:]
     bad = 0
     for fp, entry in table.items():
         if entry[0] != "kicad":
@@ -53,10 +57,10 @@ def main():
         print(f"{status} {fp:22s} {std:58s} rotate {rz:3d}  offset ({dx:7.3f}, {dy:7.3f})  err {err:.3f}")
         if a.write and status == "OK":
             pat = re.compile(r'("%s": \("kicad", "%s",.*?\}, )-?\d+, \([^)]*\)\)' % (re.escape(fp), re.escape(std)), re.S)
-            src, n = pat.subn(lambda m: f"{m.group(1)}{rz}, ({dx:g}, {dy:g}))", src)
+            body, n = pat.subn(lambda m: f"{m.group(1)}{rz}, ({dx:g}, {dy:g}))", body)
             assert n == 1, fp
     if a.write:
-        (HERE / "boards.py").write_text(src)
+        (HERE / "boards.py").write_text(head + body + tail)
     raise SystemExit(1 if bad else 0)
 
 

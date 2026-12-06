@@ -1,0 +1,13 @@
+{
+  "board": "STEP800 r1 (ponoor/STEP800 hardware/step800_r1), after step800_r1.json and export_footprints.py",
+  "ops": [
+    {"op": "footprint", "sheet": "step800_r1_3.kicad_sch",
+     "refs": ["FLAG1", "FLAG2", "FLAG3", "FLAG4", "FLAG5", "FLAG6", "FLAG7", "FLAG8",
+              "BUSY1", "BUSY2", "BUSY3", "BUSY4", "BUSY5", "BUSY6", "BUSY7", "BUSY8"],
+     "to": "step800_r1:LED-0603_SparkFun-LED",
+     "why": "LED-0603 has two shapes on this board (Seeed-LED / SparkFun-LED); export_footprints.py split the SparkFun one"},
+    {"op": "footprint", "sheet": "step800_r1.kicad_sch", "refs": ["U3"],
+     "to": "step800_r1:TSSOP16_SparkFun-IC-Logic",
+     "why": "TSSOP16 has two shapes on this board (IC / SparkFun-IC-Logic)"}
+  ]
+}

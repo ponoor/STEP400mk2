@@ -40,6 +40,7 @@ python3 build_all.py ../../work/3d_models --preview
 
 # KiCad 標準モデルの回転・位置を求めて boards.py に書く（対応表を変えたとき）
 python3 fit_kicad.py step400_r1 --kicad-lib ../../../STEP400_git/hardware/step400_r1/step400_r1.pretty --write
+python3 fit_kicad.py step800_r1 --kicad-lib ../../../../STEP800/STEP800_git/hardware/step800_r1/step800_r1.pretty --write
 
 # すべての割り当てを照合する（OK / NG / ??）
 python3 check_pins.py
@@ -86,3 +87,10 @@ kicad-cli pcb export step --no-dnp --subst-models -o <基板>_3d.step <基板>.k
 | `cui_p78e05_1000.py` | CUI P78E05-1000 | CUI P78E-1000（表の外形のみ） | 800 PS1（`CONV_P78E05-1000`） | **要確認**: 図面を読めていない。ピンの長さ・太さ、浮き上がりは推定 |
 
 KiCad 標準の 3D モデルを使うもの（ここでは作らない）: チップ部品・IC、水晶・発振器、1.27 mm 2×5 ヘッダ（20021121-00010C4LF）、SMD 電解コンデンサ（STEP800 の NICHICON_D10）。対応は `boards.py`。
+
+「使う基板」は `boards.py` の表と `check_pins.py` で照合済み（STEP400 r1・STEP800 r1 とも KiCad のフットプリントで、2026-12-06）。KiCad 標準のうち、フットプリント名どおりでないもの:
+
+- STEP800 の L6470H（`HTSSOP28_VIA`）: KiCad 10 の `HTSSOP-28-1EP_…_EP2.85x5.4mm` は 3D モデルのファイルがないため、本体が同じ `…_EP3.4x9.5mm` のモデルを使う
+- STEP800 の Q1（`TO252`）: r1 と KiCad でリードとタブのパッドの間隔が違う（7.3 / 6.3 mm）ため、リードだけで重ねる
+
+`fit_kicad.py --write` は、指定した基板の表（`STEP800_R1 = {…}` など）の中だけを書き換える。

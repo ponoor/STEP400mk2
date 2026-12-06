@@ -12,6 +12,9 @@ On <project>/<board>.kicad_pcb, following PCB[BOARD] in boards.py:
   4. removes the panel rails: Edge.Cuts items that reach into a rail, and footprints, tracks,
      vias, zones and drawings lying entirely in a rail
 
+Board footprints whose name has two shapes in the library (PCB[BOARD]["footprint_by_ref"])
+are linked by reference. Footprints the importer made from EAGLE board holes ("dummyfpN",
+UNK_HOLE_N) have no library footprint and are left as they are (unless they lie in a rail).
 Checks: every footprint has a library footprint; the remaining Edge.Cuts are closed;
 with --bom, the DNP list is compared with the BOM (designators missing from it or "NO mount").
 Running it again on its own output changes nothing.
@@ -155,7 +158,7 @@ def outline_check(text, items):
 def bom_dnp(path, encoding, board_refs):
     """Board references that the BOM does not mount (missing, or marked 'NO mount')."""
     rows = list(csv.reader(open(path, encoding=encoding)))
-    col = rows[0].index("Designator")
+    col = next(rows[0].index(h) for h in ("Designator", "Parts") if h in rows[0])
     mounted, nomount = set(), set()
     for r in rows[1:]:
         refs = {t for t in re.split(r"[,\s]+", r[col]) if t}
@@ -186,6 +189,7 @@ def main():
 
     cfg = PCB[a.board]
     libname, rails, dnp = cfg["lib"], cfg["rails"], set(cfg["dnp"])
+    by_ref = cfg.get("footprint_by_ref", {})
     table = BOARDS[a.board][0]
     pcb_path = a.project / f"{a.board}.kicad_pcb"
     lib = read_library(a.project / f"{libname}.pretty")
@@ -219,9 +223,12 @@ def main():
             continue
 
         # ---- footprint: lib id, attr, models, dnp
-        name = node[1].split(":")[-1]
         ref = sx.prop(node, "Reference")
+        name = by_ref.get(ref, node[1].split(":")[-1])
         board_refs.add(ref)
+        if re.fullmatch(r"dummyfp\d+", name):   # the importer's footprint for an EAGLE board hole
+            stats["EAGLE holes kept as is"] += 1
+            continue
         if name not in lib:
             missing.append(f"{ref} ({name})")
             continue

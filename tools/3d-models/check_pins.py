@@ -34,6 +34,7 @@ SKIP = {
                                    "S6": "pad in the Eagle library, no terminal on the real part"},
     ("*", "TF-115K"): {f"SHIELD{i}": "shield tabs not modelled" for i in range(1, 5)},
     ("*", "IC_POWERSTEP01_VIA"): {"*THT": "thermal vias in the exposed pads"},
+    ("*", "HTSSOP28_VIA"): {"*THT": "thermal vias in the exposed pad"},
 }
 
 PAD_RE = re.compile(

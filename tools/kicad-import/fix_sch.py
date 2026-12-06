@@ -14,6 +14,9 @@ Operations (each item of the recipe's "ops" list; coordinates in mm, as KiCad sh
   {"op": "power", "sheet": S, "ref": "#+3V1", "to": "3.3V", "new_ref": "#SUPPLY23"}
       swap a power symbol for another one of the same library, keeping the pin where it is
       (EAGLE supply symbols on a net with a different name make a separate net in KiCad)
+  {"op": "footprint", "sheet": S, "refs": ["FLAG1", ...], "to": "lib:NAME"}
+      set the Footprint field of placed symbols (e.g. after export_footprints.py split a name
+      that has two shapes into NAME and NAME_<EAGLE library>)
 S is the sheet file name. Each wire op must match exactly one wire, or nothing is written.
 Run compare_sch.py afterwards. Without --apply it only prints what it would do.
 The files are edited as text: everything not touched stays byte for byte the same.
@@ -188,7 +191,29 @@ def op_power(t, o):
                                f' pin stays at ({fmt(px)}, {fmt(py)})')
 
 
-OPS = {'reroute': op_reroute, 'split': op_split, 'power': op_power}
+def op_footprint(t, o):
+    want = set(o['refs'])
+    found, out, last = [], [], 0
+    for s, e in top_blocks(t):
+        if not t.startswith('(symbol', s):
+            continue
+        m = re.search(r'\(property "Reference" "([^"]+)"', t[s:e])
+        if not m or m[1] not in want:
+            continue
+        fm = re.search(r'\(property "Footprint" "([^"]*)"', t[s:e])
+        if not fm:
+            raise SystemExit(f'footprint: {m[1]} has no Footprint field')
+        a, b = s + fm.start(1), s + fm.end(1)
+        out.append(t[last:a] + o['to'])
+        last = b
+        found.append(m[1])
+    out.append(t[last:])
+    if sorted(set(found)) != sorted(want):
+        raise SystemExit(f'footprint: not found in {o["sheet"]}: {sorted(want - set(found))}')
+    return ''.join(out), f'footprint of {len(found)} symbols -> {o["to"]}'
+
+
+OPS = {'reroute': op_reroute, 'split': op_split, 'power': op_power, 'footprint': op_footprint}
 
 
 def main(argv):
