@@ -1,0 +1,55 @@
+# 3d-models
+
+現行機種（STEP400 r1 / STEP800 r1）の基板の 3D モデル用に、部品の 3D モデル（STEP）をスクリプトで作るツール。計画と判断記録は [`docs/findings/3d_models_r1_plan.md`](../../docs/findings/3d_models_r1_plan.md)。
+
+- CadQuery（Python）で作る。`pip install cadquery`（プレビューには `cairosvg` と `pillow` も使う）
+- 寸法はデータシートを基準にする（M6）。スクリプトの各寸法に出典を付ける:
+  - `[DS]` 図面・表に寸法が書かれている
+  - `[MEAS]` 寸法の記入はないが、図面から測った（記入された寸法で縮尺を合わせた）
+  - `[FP]` r1 のフットプリント（または Eagle のパッケージ）の位置に合わせた
+  - `[EST]` 図面に描かれていない（内部などの見えない部分）ので推定した。外形・取付に関わる寸法には使わない
+- 座標は KiCad 標準ライブラリの規約（KLC F9.3）どおり。原点はフットプリントの原点、KiCad 側の offset / rotate は 0（M5）。フットプリントの Y（下向き）はモデルでは反転する
+- 色は `cq.Assembly` の色として STEP に入る（KiCad の 3D ビューアで表示される）。色の定義は `parts/common.py`
+- ファイル名は部品の型番（M8）。ライセンスは CC-BY-SA 4.0 ＋ KiCad ライブラリと同じ例外（M7）
+
+## 使い方
+
+```sh
+# データシートを取得（*.lcsc.com への接続が必要）。非公開の work/datasheets/ に置く
+python3 fetch_lcsc_datasheet.py C8410 C8422 --out ../../work/datasheets
+
+# すべてのモデルを作る（--preview で <名前>_views.png も出す: 上・前(-Y)・横(+X)・後(+Y)・斜め）
+python3 build_all.py ../../work/3d_models --preview
+python3 build_all.py ../../work/3d_models kangnex_wj25c_b_762      # 1 つだけ
+
+# 各モデルをフットプリントと照合する（スルーホールの穴にピン、SMD のパッドに端子があるか）
+python3 check_pins.py
+```
+
+`check_pins.py` はフットプリントのファイルからパッドを読む。既定の場所は Dropbox の隣のリポジトリ（STEP400 r1 の `step400_r1.pretty`、STEP800 r1 の Eagle の `.brd`）。別の場所なら `--kicad-lib` / `--eagle-brd` で指定する。結果は 1 部品 1 行で、`OK` / `NG`（パッドの位置に何もない）/ `??`（照合先が登録されていないモデル）。実在しない端子のパッドなど、照合から外したものは理由とともに `CHECKS` に書く。
+
+## 新しい部品を追加する手順
+
+1. BOM の型番から LCSC の品番を調べ、`fetch_lcsc_datasheet.py` でデータシートを取得する
+2. `parts/<メーカー>_<型番>.py` を作る。寸法に `[DS]` / `[MEAS]` / `[FP]` / `[EST]` の出典を付け、`models()` で（ファイル名, アセンブリ）を返す。座標はフットプリントの原点に合わせる
+3. `python3 build_all.py <出力先> <モジュール名> --preview` で出力し、`<名前>_views.png` を図面と見比べる
+4. `check_pins.py` の `CHECKS` に 1 行足して、照合する
+5. この README の部品の表に足す
+
+## 部品
+
+| スクリプト | 部品（ファイル名） | データシート | 使う基板（フットプリント） | 注意 |
+|---|---|---|---|---|
+| `kangnex_wj15edgvc_381.py` | Kangnex WJ15EDGVC-3.81-4P | LCSC C8410、図面 A（2024-03-10） | 400 / 800 のモーター端子（`691321300004`） | KiCad で確認済み（2026-12-06） |
+| `kangnex_wj25c_b_762.py` | Kangnex WJ25C-B-7.62-2P | LCSC C8422 | 400 / 800 の電源端子台（`WJ25C-B-7.62-2P`） | |
+| `box_header_254.py` | Ckmtw B-3000S06P-0110（2×3）、BOOMELE 2.54-2*5P（2×5） | LCSC C132438、C5665 | 400 J7（`61200621621`）、800 J2（`61201021621`） | 内部の床の高さは推定 |
+| `hanrun_hr871181a.py` | HanRun HR871181A | LCSC C49312、REV.01 | 400 / 800 の Ethernet（`HR871181A`） | 図面が縮尺どおりでなく開口の寸法もないため、開口は一般的な RJ45 ジャックの比率（製品写真で確認） |
+| `xkb_dc_005_5a_20.py` | XKB DC-005-5A-2.0 | LCSC C381116、rev A1（2025-04-22） | 400 / 800 の DC ジャック（`POWERJACK_SLOT`） | rev A1 でピン位置が変わった。ピンは r1 のフットプリントに合わせた |
+| `xkb_u262_161n_4bvc11.py` | XKB U262-161N-4BVC11 | LCSC C319148、rev A1 | 400 / 800 の USB-C（`USB-C_USB2.0-TYPE-C`） | |
+| `xunpu_tf_115k.py` | XUNPU TF-115K | LCSC C266621、rev A | 400 / 800 の microSD（`TF-115K`） | 高さは 1.80〜2.00 の中央値 |
+| `kangshen_dsic08lsget.py` | kangshen DSIC08LSGET | LCSC C3293158、KE-DSIC-008-S-A | 400 / 800 の DIP スイッチ（`CTS-219-08`） | |
+| `alps_skrpabe010.py` | ALPS SKRPABE010 | LCSC C115360（ALPS カタログ） | 400 / 800 のリセット（`SKRP`） | |
+| `cjiang_fnr5040s.py` | cjiang FNR5040S150MT | LCSC C167969（FNR シリーズ） | 400 L1（`L5045_L`） | |
+| `cui_p78e05_1000.py` | CUI P78E05-1000 | CUI P78E-1000（表の外形のみ） | 800 PS1（`CONV_P78E05-1000`） | **要確認**: 図面を読めていない。ピンの長さ・太さ、浮き上がりは推定 |
+
+KiCad 標準の 3D モデルを使う予定のもの（ここでは作らない）: チップ部品・IC、JST XA（B3B / B4B-XASK-1）、1.27 mm 2×5 ヘッダ（20021121-00010C4LF）、電解コンデンサ（E5-10,5 / NICHICON_D10）。
