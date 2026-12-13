@@ -290,7 +290,7 @@ PowerSTEP01 はドライバ側で電流（または電圧）の転流を行う�
 2. Phase 0: PowerSTEP01 の供給見通しの確認を始める（2.4、D17）。
 3. Phase 0: R1 回路図の「要確認」（接続先、SW / ADCIN の定格、SPI クロック）は済み（2026-12-04）。R1 と proto_r4 の PCB の比較も済み（[`findings/r1_proto_r4_pcb_compare.md`](findings/r1_proto_r4_pcb_compare.md)）。R1 の計測で測る点を追加した（同 5 章）。
 4. Phase 0: R1 での計測（USB 抜去の波形、トルクが約 1/3 の件）。
-5. Phase 1: D1〜D3 は決定済み。D13（センサー電源）、D16（スイッチの応答時間）、(b) の目標値、目標原価・数量を決める。
+5. Phase 1: D1〜D3 は決定済み。D13（センサー電源）、D16（スイッチの応答時間）、(b) の目標値、D17、D18、入力電圧範囲（D20）、OSC のレイテンシ（D21）、目標原価・数量は 2026-12-11 に決定（[`findings/phase1_options_D13_D16_D1b.md`](findings/phase1_options_D13_D16_D1b.md)、`decisions.md`）。
 6. W5500・RP2350B の LCSC 在庫・価格を一度確認（調査ではなく前提確認として）。
 7. 評価セット（Pico 2、X-NUCLEO-IHM03A1、W5500 モジュール、モーター）の手配。Phase 4 の検証を早く始められるようにする。
 

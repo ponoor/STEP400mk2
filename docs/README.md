@@ -8,7 +8,7 @@ Design documents for STEP400 r2 (mk2). The design documents are written in Japan
 |---|---|
 | [plan.md](plan.md) | 全体構成の検討・検証プラン（フェーズ、ブロック別の検討項目、付録 A: ファームウェア作業からの知見） |
 | [decisions.md](decisions.md) | 判断記録（D1〜）。決定と保留の一覧 |
-| [requirements.md](requirements.md) | 要求仕様（Phase 1 で作成中） |
+| [requirements.md](requirements.md) | 要求仕様（Phase 1。主要な項目は 2026-12-11 に決定） |
 | [architecture/](architecture/) | ブロック図、ピン割り当て表、電源ツリー、安全系の論理図（Phase 2） |
 | [findings/](findings/) | 調査・検証の結果 |
 | [references.md](references.md) | 参照元（R1・試作・Brake Board の設計データ、関連リポジトリ、ローカルの資料） |
@@ -24,6 +24,7 @@ Design documents for STEP400 r2 (mk2). The design documents are written in Japan
 | [3d_models_kicad_import_library.md](findings/3d_models_kicad_import_library.md) | 現行 2 機種（STEP400 r1 / STEP800 r1）の 3D モデル化に向けた知見: STEP800 の取り込みの事前調査、ライブラリと 3D モデルの調達、作業の順序と要判断事項 |
 | [3d_models_r1_plan.md](findings/3d_models_r1_plan.md) | 現行 2 機種の 3D モデル作成の作業計画と判断記録（M1〜、mk2 とは独立した作業） |
 | [kicad_automation.md](findings/kicad_automation.md) | KiCad 操作の自動化の手段（kicad-cli、IPC API、SWIG、MCP サーバ）の調査 |
+| [phase1_options_D13_D16_D1b.md](findings/phase1_options_D13_D16_D1b.md) | Phase 1 の判断材料: センサー電源（D13）、スイッチの応答時間（D16）、オープンループ追従の目標値（D1 (b)）、入力電圧 72 V の耐圧マージン。2026-12-11 に決定 |
 
 ## 書き方の決まり
 
