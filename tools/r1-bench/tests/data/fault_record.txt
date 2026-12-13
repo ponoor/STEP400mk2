@@ -1,0 +1,6 @@
+HIL record: boot 3 flags 0x1 (1 HardFault, 2 early warning) recorded in boot 2
+HIL now: USB priority 0, USB interrupts 12
+HIL hardfault: pc 0x00002A10 lr 0x00002A01 xpsr 0x21000000 (exception 0) sp 0x20007F00 exc_return 0xFFFFFFF9
+HIL hardfault: r0 0x00000000 r1 0x00000001 r2 0x200003A6 r3 0x00000002 r12 0x00000000 icsr 0x00000803
+HIL hardfault: in USB interrupt 0
+HIL record done

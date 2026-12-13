@@ -25,6 +25,7 @@ Design documents for STEP400 r2 (mk2). The design documents are written in Japan
 | [3d_models_r1_plan.md](findings/3d_models_r1_plan.md) | 現行 2 機種の 3D モデル作成の作業計画と判断記録（M1〜、mk2 とは独立した作業） |
 | [kicad_automation.md](findings/kicad_automation.md) | KiCad 操作の自動化の手段（kicad-cli、IPC API、SWIG、MCP サーバ）の調査 |
 | [phase1_options_D13_D16_D1b.md](findings/phase1_options_D13_D16_D1b.md) | Phase 1 の判断材料: センサー電源（D13）、スイッチの応答時間（D16）、オープンループ追従の目標値（D1 (b)）、入力電圧 72 V の耐圧マージン。2026-12-11 に決定 |
+| [r1_measurement_phase0.md](findings/r1_measurement_phase0.md) | R1 の実機計測: 電圧モードの相電流の不足（PWM のオン時間の欠け）と、USB 抜去の HardFault（VBUS 直結による 5 V・3.3 V の落ち込み）。mk2 への要件 |
 
 ## 書き方の決まり
 

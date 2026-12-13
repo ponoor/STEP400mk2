@@ -1,0 +1,90 @@
+# Unplug conditions of the plan. Instructions are for the operator (Japanese).
+# judge: "osc" (heartbeat), "record" (network not on the Mac: fault record after the
+# plug-in), "manual" (values typed in). runs: 5, and `extra` more if nothing happens.
+# unplug_detect: "port" (the board's serial port disappears) or "enter".
+
+[defaults]
+judge = "osc"
+runs = 5
+extra = 5
+board = "r1"
+fault_record = true
+
+[defaults.record]
+ethernet = "Mac en9"
+cable = "UTP"
+usb = "direct"
+mac_power = "AC"
+instruments = "none"
+
+[[condition]]
+id = "U0"
+title = "baseline"
+expect = "HardFault (v2.2.0: the handler resets at once, resetCause 6 = CPU fault; result hardfault)"
+setup = "24 V、Ethernet は Mac の en9（スイッチ経由）、USB は直結。AD2・Atmel-ICE の配線は基板から外す。モーターは付けない（全軸 HiZ のまま）"
+
+[[condition]]
+id = "U0h"
+title = "baseline through the switched hub"
+setup = "U0 と同じで、USB はスイッチ付きハブ経由（ポートのスイッチは ON）"
+action = "ハブと基板の間の USB ケーブルを基板から抜いてください"
+record = { usb = "hub" }
+
+[[condition]]
+id = "V0"
+title = "VBUS current"
+judge = "manual"
+setup = "USB の電流計を Mac 側（ハブとケーブルの間）に入れる。抜去はしない"
+values = ["24 V ありの VBUS 電流 [mA]", "24 V なしの VBUS 電流 [mA]"]
+
+[[condition]]
+id = "M0"
+title = "Mac on battery"
+setup = "U0 と同じで、Mac を AC アダプターから外す（電池）。AC ありのときのプラグ（3 ピン / 2 ピン）もメモする"
+record = { mac_power = "battery" }
+
+[[condition]]
+id = "E1"
+title = "link up, no loop through the Mac"
+judge = "record"
+setup = "U0 と同じ。Mac とつながっていないスイッチ（別のコンセント）を用意する"
+move = "基板の LAN を、Mac とつながっていないスイッチに差し替え、リンクの LED が点くのを確認"
+record = { ethernet = "other switch" }
+
+[[condition]]
+id = "E2"
+title = "cable only, no link"
+judge = "record"
+setup = "U0 と同じ。LAN ケーブルは基板に挿したまま、反対側を抜けるようにする"
+move = "LAN ケーブルの反対側（スイッチ側）を抜いて、どこにも挿さない"
+record = { ethernet = "cable only" }
+
+[[condition]]
+id = "V1"
+title = "unplug with VBUS off"
+setup = "USB はスイッチ付きハブ経由。先に、ポートのスイッチを切っても /dev/cu.usbmodem* が見えたままか確かめる（消える場合は V1 はできない）。回ごとに、スイッチを切ってから抜く"
+action = "ハブのポートのスイッチを OFF にし、5 秒待ってから、基板の USB ケーブルを抜いてください"
+replug = "ハブのスイッチを ON にして、USB ケーブルを挿し直してください"
+record = { usb = "hub, VBUS off" }
+
+[[condition]]
+id = "V3"
+title = "VBUS off only, cable stays"
+setup = "USB はスイッチ付きハブ経由。ケーブルは抜かない"
+unplug_detect = "enter"
+action = "ハブのポートのスイッチを OFF にしてください（ケーブルは抜かない）"
+replug = "ハブのスイッチを ON に戻してください"
+record = { usb = "hub, VBUS switched" }
+
+[[condition]]
+id = "W1"
+title = "Ethernet at 10 Mbit/s (optional)"
+setup = "Mac の en9 のメディアを 10baseT に固定する（システム設定 > ネットワーク > 詳細 > ハードウェア）。終わったら自動に戻す"
+record = { ethernet = "Mac en9, 10 Mbit/s" }
+
+[[condition]]
+id = "X4"
+title = "STEP400 proto_4"
+board = "proto_r4"
+fault_record = false
+setup = "proto_4 に step400_proto_r4_devlib を書き込み、R1 はネットワークと USB から外す。24 V、Ethernet は Mac の en9、USB は直結。モーターは付けない（ブレーキの設定は送らない）"

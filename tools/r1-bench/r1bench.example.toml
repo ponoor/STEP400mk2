@@ -1,0 +1,80 @@
+# Copy to work/r1_measurement/r1bench.toml (private, the default of --config) and edit.
+# Relative paths are from the folder of the config file.
+
+[board]
+id = 0                      # DIP switch: address 10.0.0.100 + id, send port 50100 + id
+
+[network]
+local_ip = "10.0.0.10"
+bound_if = "en9"
+
+[serial]
+port = ""                   # the board's /dev/cu.usbmodem*; "" if it is the only one
+ignore_ports = []         # other /dev/cu.usbmodem* devices (not the board)
+
+[supply]
+voltage = 24.0              # motor supply as set on the bench supply
+
+[firmware]
+# ELF of the firmware on the board (fault locations). The .bin must be next to it.
+elf = "results/elf/step400_devlib_probe_<hash>_<time>.elf"
+
+[motor]                     # motor of the current tests: change it when the motor changes
+name = "PKP246D23A2"
+r_phase = 1.4               # ohm (motor_list.json)
+r_wire = 0.0                # ohm, extension wiring
+rated_current = 2.3         # A per phase
+bemf_param = [1032, 9, 9, 9]  # voltage mode setup (BEMF compensation) of the current tests
+
+[ina240]
+r_shunt = 0.1               # ohm, in series with the phase during the current tests
+                            # gain [V/A] = 20 * r_shunt (INA240A1). 0.05 ohm (not recommended): only
+                            # with a calibration (torque.py cal)
+# gain_v_per_a = 2.0        # optional override of 20 * r_shunt
+cal = "ina240_cal.json"     # optional: written by "torque.py cal" (multimeter or shunt reference)
+ref = "gnd"                 # REF of the module (modified: REF1 and REF2 to GND, 0 to about 2.4 A); the zero must agree
+zero_seconds = 0.5          # HiZ average before each measurement (the zero of the output)
+zero_gnd_tol_v = 0.05       # zero accepted near 0 V (REF = GND), +-
+zero_mid_v = 2.5            # zero accepted near this (REF = midpoint) ...
+zero_mid_tol_v = 0.25       # ... +-
+out_max_v = 4.9             # the output saturates above this (5 V supply): 1.2 A at a 2.5 V zero
+scope_channel = 1
+
+[torque]
+axis = 1
+
+[ad2]
+dio_p0 = 8                  # J8-5, silk D38
+out_divider = 1.0           # factor on scope 2 if OUT1A / VS goes through a divider
+
+# Measuring points of usb_scope.py (plan 3.3). range: 5 (+-2.5 V) or 50 (+-25 V).
+[points.A]
+plus = "J8-2, silk 3.3V"
+minus = "J8-1, silk GND"
+range = 50
+threshold = [3.0, 3.6]      # V, outside = counted as low / high
+[points.B]
+plus = "J8-6, silk 5V"
+minus = "J8-1, silk GND"
+range = 50
+threshold = [4.5, 5.5]
+[points.C]
+plus = "VDDCORE (1.2 V decoupling capacitor, position to be confirmed)"
+minus = "GND of the same capacitor"
+range = 5
+threshold = [1.1, 1.4]
+[points.D]
+plus = "USB-C shell"
+minus = "J8-1, silk GND"
+range = 5
+threshold = [-0.3, 0.3]
+[points.E]
+plus = "RJ45 shield"
+minus = "J8-1, silk GND"
+range = 5
+threshold = [-0.3, 0.3]
+[points.F]
+plus = "power input GND (terminal block / DC jack -)"
+minus = "J8-1, silk GND"
+range = 5
+threshold = [-0.3, 0.3]

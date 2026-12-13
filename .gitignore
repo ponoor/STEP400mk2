@@ -30,3 +30,7 @@ work/
 # Python
 __pycache__/
 *.pyc
+
+# Python venv links (the venv itself is outside Dropbox)
+tools/r1-bench/.venv
+.pytest_cache/
