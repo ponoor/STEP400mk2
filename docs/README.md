@@ -27,6 +27,9 @@ Design documents for STEP400 r2 (mk2). The design documents are written in Japan
 | [phase1_options_D13_D16_D1b.md](findings/phase1_options_D13_D16_D1b.md) | Phase 1 の判断材料: センサー電源（D13）、スイッチの応答時間（D16）、オープンループ追従の目標値（D1 (b)）、入力電圧 72 V の耐圧マージン。2026-12-11 に決定 |
 | [r1_measurement_phase0.md](findings/r1_measurement_phase0.md) | R1 の実機計測: 電圧モードの相電流の不足（PWM のオン時間の欠け）と、USB 抜去の HardFault（VBUS 直結による 5 V・3.3 V の落ち込み）。mk2 への要件 |
 | [phase2_buttons_devenv.md](findings/phase2_buttons_devenv.md) | Phase 2 の検討: 起動に関わるボタンを 1 個にする案（RUN のダブルタップで書き込みモード）と、開発環境（Arduino か pico-sdk か）の比較 |
+| [phase3_power.md](findings/phase3_power.md) | Phase 3 の電源の検討: 回生（減速時の VS の上昇）の比較、PowerSTEP01 の VCC の案 A / B、100 V 級にするか |
+| [phase3_parts.md](findings/phase3_parts.md) | Phase 3 の部品候補: 電源、安全系のロジック、MCU（RP2354B）、Ethernet（D8）、接地の方針（D9）、ゲートの確認 |
+| [phase4_eval_kit.md](findings/phase4_eval_kit.md) | Phase 4 の評価セットの一覧と、インターロック試作の購入リスト |
 
 ## 書き方の決まり
 
