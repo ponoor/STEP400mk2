@@ -29,7 +29,9 @@ Design documents for STEP400 r2 (mk2). The design documents are written in Japan
 | [phase2_buttons_devenv.md](findings/phase2_buttons_devenv.md) | Phase 2 の検討: 起動に関わるボタンを 1 個にする案（RUN のダブルタップで書き込みモード）と、開発環境（Arduino か pico-sdk か）の比較 |
 | [phase3_power.md](findings/phase3_power.md) | Phase 3 の電源の検討: 回生（減速時の VS の上昇）の比較、PowerSTEP01 の VCC の案 A / B、100 V 級にするか |
 | [phase3_parts.md](findings/phase3_parts.md) | Phase 3 の部品候補: 電源、安全系のロジック、MCU（RP2354B）、Ethernet（D8）、接地の方針（D9）、ゲートの確認 |
+| [phase3_checks.md](findings/phase3_checks.md) | Phase 3 の要確認項目のデータシート確認（監視 IC を 3.08 V 品へ、逆接保護の損失、RP2354 の QSPI など） |
 | [phase4_eval_kit.md](findings/phase4_eval_kit.md) | Phase 4 の評価セットの一覧と、インターロック試作の購入リスト |
+| [phase4_test_plan.md](findings/phase4_test_plan.md) | Phase 4 の試験計画と配線表（Pico ↔ X-NUCLEO-IHM03A1 × 2、インターロックのブレッドボード） |
 
 ## 書き方の決まり
 
