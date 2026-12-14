@@ -1,0 +1,31 @@
+; Step clock generator for PowerSTEP01 STCK (one state machine per axis).
+;
+; The TX FIFO carries the low-time loop count X. X = 0 stops the output (pin low).
+; When the FIFO is empty, "pull noblock" copies X back into OSR, so the last
+; frequency keeps running without CPU attention.
+;
+; Cycle count per pulse at clkdiv 1:
+;   pull + mov + jmp (3) + high (64) + set low + mov y (2) + loop (X + 1) = X + 70
+; High time = 64 cycles = 427 ns at 150 MHz (PowerSTEP01 minimum is 300 ns).
+; The C side keeps these constants in stck.c (STCK_HIGH_CYCLES, STCK_OVERHEAD_CYCLES).
+
+.program stck
+top:
+    pull noblock
+    mov x, osr
+    jmp !x top
+    set pins, 1 [31]
+    nop         [31]
+    set pins, 0
+    mov y, x
+lp:
+    jmp y-- lp
+
+; Rising-edge counter on the same pin (counts STCK pulses actually emitted).
+; X is decremented once per pulse. The CPU reads it by executing
+; "mov isr, x" + "push noblock" on this state machine (stck.c).
+.program edgecount
+start:
+    wait 1 pin 0
+    wait 0 pin 0
+    jmp x-- start   ; falls through to the wrap (same place) when X hits 0
