@@ -1,0 +1,4 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "phase4_interlock") (type "KiCad") (uri "${KIPRJMOD}/phase4_interlock.kicad_sym") (options "") (descr "Phase 4 test bench boards"))
+)
